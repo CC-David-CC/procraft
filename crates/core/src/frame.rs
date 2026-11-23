@@ -375,3 +375,7 @@ mod tests {
         assert_eq!(super::FRAME_LATENCY, 1);
     }
 }
+
+// Playground's browser build: the clock, files and threads, and no waiting on the GPU (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::{pollster, std};

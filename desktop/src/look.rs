@@ -851,3 +851,7 @@ mod tests {
         assert!((0..100).all(|i| spring(0.3, 1.2, 0.0, i as f32 / 100.0) <= 1.0));
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

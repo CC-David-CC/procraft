@@ -741,3 +741,11 @@ fn save_as(made: &std::path::Path, format: Animated) -> bool {
         }
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;
+
+// Playground's browser build: the dialogs a page can't wait for (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use playground_rfd as rfd;

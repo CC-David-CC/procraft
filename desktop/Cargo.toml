@@ -21,12 +21,9 @@ procraft-gpu = { workspace = true }
 log = { workspace = true }
 env_logger = { version = "0.11", default-features = false, features = ["auto-color"] }
 egui = { version = "0.37", features = ["default_fonts"] }
-egui-winit = "0.37"
 egui-wgpu = { version = "0.37", default-features = false }
 winit = "0.30"
-rfd = "0.17"
 # Pictures pasted into the source editor (egui already brings it in, with images)
-arboard = { version = "3.6", default-features = false, features = ["image-data"] }
 resvg = { version = "0.49", default-features = false }
 png = { workspace = true }
 # Photo's pictures (the clipboard already brings it in, with PNG and TIFF)
@@ -160,3 +157,20 @@ rustix = { version = "1", default-features = false, features = ["std", "event"] 
 
 [build-dependencies]
 winresource = "0.1"
+
+# Playground's browser build (patches/procreate.yaml): the dependencies that have no wasm32 version, native only (the same
+# crates, so the native build's dependency graph is unchanged); and the page's, wasm only.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+egui-winit = "0.37"
+rfd = "0.17"
+arboard = { version = "3.6", default-features = false, features = ["image-data"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+egui-winit = { version = "0.37", default-features = false }
+playground-rfd = { path = "../playground-rfd" }
+playground-arboard = { path = "../playground-arboard" }
+chrono = { version = "0.4", default-features = false, features = ["wasmbind"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlCanvasElement", "HtmlElement", "CssStyleDeclaration", "console"] }

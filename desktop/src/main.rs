@@ -70,6 +70,10 @@ mod transform;
 mod transform_numeric;
 mod ui;
 mod video;
+#[cfg(target_arch = "wasm32")]
+mod web;
+#[cfg(target_arch = "wasm32")]
+mod workspace;
 mod zoom;
 
 use std::sync::Arc;
@@ -261,8 +265,19 @@ fn getting_ready_note(ctx: &egui::Context) {
     look::text(&painter, note.center(), egui::Align2::CENTER_CENTER, GETTING_READY, 15.0, look::Weight::Regular, ink);
 }
 
+#[cfg(target_arch = "wasm32")]
 fn main() {
+    web::start();
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn main() {
+    run();
+}
+
+fn run() {
     // the log, to the app folder's file too, and a crash's message into it
+    #[cfg(not(target_arch = "wasm32"))]
     startup::init();
     // artworks being opened, noted until they show: one the app ended while opening is asked about
     // when next picked, not opened at once into the same end
@@ -282,6 +297,8 @@ fn main() {
         }
     };
     event_loop.set_control_flow(ControlFlow::Wait);
+    #[cfg(target_arch = "wasm32")]
+    web::keep_proxy(event_loop.create_proxy());
     // the devices' own raw input, which nothing here reads: under X11 a tablet's pen sends it for
     // each of its moves, besides the window's own events
     #[cfg(target_os = "linux")]
@@ -326,6 +343,13 @@ fn main() {
     };
     // a panic on the window's thread ends the app: said, rather than the window just vanishing
     // (its message and place are in the log already)
+    #[cfg(target_arch = "wasm32")]
+    {
+        // the page's loop, which doesn't end
+        use winit::platform::web::EventLoopExtWebSys;
+        event_loop.spawn_app(app);
+        return;
+    }
     match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| event_loop.run_app(&mut app))) {
         Ok(Ok(())) => {}
         Ok(Err(e)) => startup::stopped(&format!("its window's event loop stopped: {e}")),
@@ -462,6 +486,11 @@ impl ApplicationHandler for App {
             .with_min_inner_size(LogicalSize::new(640.0, 480.0))
             // opened for a test (PROCRAFT_BACKGROUND set), it leaves the keyboard where it was
             .with_active(std::env::var_os("PROCRAFT_BACKGROUND").is_none());
+        #[cfg(target_arch = "wasm32")]
+        let attributes = {
+            use winit::platform::web::WindowAttributesExtWebSys;
+            attributes.with_canvas(web::canvas())
+        };
         // on Linux the desktop's menus match the window to the app's entry (procraft.desktop)
         #[cfg(target_os = "linux")]
         let attributes = {
@@ -471,7 +500,11 @@ impl ApplicationHandler for App {
             WindowAttributesExtX11::with_name(attributes, "procraft", "ProCraft")
         };
         let window = match event_loop.create_window(attributes) {
-            Ok(w) => Arc::new(w),
+            Ok(w) => {
+                #[cfg(target_arch = "wasm32")]
+                web::fit();
+                Arc::new(w)
+            }
             Err(e) => {
                 startup::stopped(&format!("it couldn't open its window: {e}"));
                 event_loop.exit();
@@ -675,6 +708,8 @@ impl ApplicationHandler for App {
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        #[cfg(target_arch = "wasm32")]
+        self.web_after();
         // files opened from the Finder meanwhile come in as files dropped on the window do
         #[cfg(target_os = "macos")]
         {
@@ -1156,6 +1191,7 @@ impl App {
         }
         self.ui.artwork_dir = Some(dir.clone());
         // kept saved as it changes, as the tablet's
+        #[cfg(not(target_arch = "wasm32"))]
         Arc::clone(&session).start_autosave(dir.clone());
         self.artwork = Some(dir);
         self.ui.path = None;
@@ -1481,9 +1517,12 @@ impl App {
         }
         let kept = self.keep_artwork();
         // still open: kept saved again
-        if !kept && let (Some(session), Some(dir)) = (&self.session, &self.artwork) {
+        if !kept && let Some(session) = &self.session {
             session.set_tracking(true);
-            Arc::clone(session).start_autosave(dir.clone());
+            #[cfg(not(target_arch = "wasm32"))]
+            if let Some(dir) = &self.artwork {
+                Arc::clone(session).start_autosave(dir.clone());
+            }
         }
         kept
     }
@@ -1557,10 +1596,19 @@ impl App {
                 None
             }
             Action::Save => {
+                #[cfg(target_arch = "wasm32")]
+                if !workspace::request("save") {
+                    files::save(session, &mut self.ui, false);
+                }
+                #[cfg(not(target_arch = "wasm32"))]
                 self.keep_artwork();
                 None
             }
             Action::SaveAs => {
+                #[cfg(target_arch = "wasm32")]
+                if workspace::request("save-as") {
+                    return;
+                }
                 files::save(session, &mut self.ui, true);
                 None
             }
@@ -1647,3 +1695,7 @@ mod tests {
         assert_eq!(layers_on_gpu(true, None), GB);
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

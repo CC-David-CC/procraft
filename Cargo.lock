@@ -569,7 +569,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aa79e62e7697b8e29b513a68abacf485adcd1fe8284a4316c5ae868e6633327"
 dependencies = [
  "iana-time-zone",
+ "js-sys",
  "num-traits",
+ "wasm-bindgen",
  "windows-link",
 ]
 
@@ -2953,6 +2955,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
+name = "playground-arboard"
+version = "0.0.0"
+
+[[package]]
+name = "playground-rfd"
+version = "0.0.0"
+dependencies = [
+ "web-sys",
+]
+
+[[package]]
 name = "png"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3138,6 +3151,7 @@ dependencies = [
  "egui-winit",
  "env_logger",
  "image",
+ "js-sys",
  "log",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
@@ -3148,6 +3162,8 @@ dependencies = [
  "objc2-core-text",
  "objc2-core-video",
  "objc2-foundation 0.3.2",
+ "playground-arboard",
+ "playground-rfd",
  "png",
  "procraft-core",
  "procraft-engine",
@@ -3156,9 +3172,12 @@ dependencies = [
  "rfd",
  "rustix 1.1.5",
  "swash",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
  "wayland-backend",
  "wayland-client",
  "wayland-protocols",
+ "web-sys",
  "wgpu",
  "windows 0.62.2",
  "winit",
@@ -3173,6 +3192,7 @@ dependencies = [
  "miniz_oxide 0.8.9",
  "serde",
  "serde_json",
+ "web-time",
 ]
 
 [[package]]
@@ -3180,10 +3200,14 @@ name = "procraft-gpu"
 version = "0.0.1"
 dependencies = [
  "bytemuck",
+ "js-sys",
  "log",
+ "naga",
  "pollster",
  "procraft-engine",
  "thiserror 2.0.21",
+ "wasm-bindgen",
+ "web-sys",
  "wgpu",
 ]
 

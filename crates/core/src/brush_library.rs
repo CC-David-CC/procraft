@@ -2741,3 +2741,7 @@ mod stock {
         assert!(st.library[set].brushes[i].shape.source.is_none());
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

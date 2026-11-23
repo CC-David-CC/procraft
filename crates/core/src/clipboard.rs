@@ -549,3 +549,7 @@ mod tests {
         assert!(placed(ThumbnailImage { width: 3, height: 3, rgba: vec![] }, 8, 8, true).is_none());
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

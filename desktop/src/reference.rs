@@ -953,3 +953,11 @@ mod tests {
         assert_eq!(glass.pixels[glass.size[0] + 1], Color32::from_rgba_premultiplied(10, 20, 30, 255));
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;
+
+// Playground's browser build: the dialogs a page can't wait for (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use playground_rfd as rfd;

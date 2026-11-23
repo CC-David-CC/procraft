@@ -12,6 +12,8 @@ mod lighting;
 mod placed;
 mod scene;
 mod sphere;
+#[cfg(target_arch = "wasm32")]
+pub mod web;
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -302,6 +304,10 @@ impl Gpu {
     /// The instance to try after `tries` failed to make a device (see [`Gpu::backends`]); None
     /// past the last.
     pub fn instance_after(tries: usize) -> Option<wgpu::Instance> {
+        #[cfg(target_arch = "wasm32")]
+        {
+            return (tries == 0).then(web::instance);
+        }
         let mut desc = wgpu::InstanceDescriptor::new_without_display_handle();
         desc.backends = *Gpu::backends().get(tries)?;
         Some(wgpu::Instance::new(with_compiler(desc)))
@@ -313,6 +319,11 @@ impl Gpu {
         tries: usize,
         display: Box<dyn wgpu::wgt::WgpuHasDisplayHandle>,
     ) -> Option<wgpu::Instance> {
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = display;
+            return (tries == 0).then(web::instance);
+        }
         let mut desc = wgpu::InstanceDescriptor::new_with_display_handle(display);
         desc.backends = *Gpu::backends().get(tries)?;
         Some(wgpu::Instance::new(with_compiler(desc)))
@@ -477,6 +488,9 @@ impl Gpu {
         }
         log::info!("the GPUs listed in {} ms", started.elapsed().as_millis());
         let chosen = std::time::Instant::now();
+        #[cfg(target_arch = "wasm32")]
+        let adapter = web::adapter()?;
+        #[cfg(not(target_arch = "wasm32"))]
         let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
             // the faster GPU of a laptop's two, unless `WGPU_POWER_PREF` says (`low`: to try the
             // other when one fails or lags)
@@ -502,6 +516,9 @@ impl Gpu {
         if weak_gpu(&info.name, info.device_type) {
             log::info!("a weak GPU: the frosted glass is blurred from a smaller picture");
         }
+        #[cfg(target_arch = "wasm32")]
+        let (device, queue) = web::device()?;
+        #[cfg(not(target_arch = "wasm32"))]
         let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
             label: Some("procraft"),
             // where the GPU has it: the pipelines' compiled form to keep between runs
@@ -1038,3 +1055,7 @@ mod tests {
         }
     }
 }
+
+// Playground's browser build: the clock, files and threads, and no waiting on the GPU (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::{pollster, std};

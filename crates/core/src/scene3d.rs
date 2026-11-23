@@ -6215,3 +6215,7 @@ f 1/1 2/2",
         assert_eq!(gpu.errors(), 0);
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

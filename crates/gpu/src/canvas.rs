@@ -11468,6 +11468,19 @@ impl Canvas {
         if ids.is_empty() {
             return PendingAlphas { paint, ids, parked, read: None };
         }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let mut pixels: Vec<u8> = Vec::new();
+            for id in &ids {
+                let Some(layer) = self.layers.get(id) else { continue };
+                let at = IRect { x0: x as i32, y0: y as i32, x1: x as i32 + 1, y1: y as i32 + 1 };
+                match crate::web::read(gpu, &layer.texture, at).pixels() {
+                    Ok(pixel) => pixels.extend(pixel.iter().copied().chain(std::iter::repeat(0)).take(4)),
+                    Err(e) => return PendingAlphas { paint, ids, parked, read: Some(Readback::Failed(format!("{e:?}"))) },
+                }
+            }
+            return PendingAlphas { paint, ids, parked, read: Some(Readback::Ready(pixels)) };
+        }
         // one pixel of each layer, each in its own 256-byte row of a buffer
         let size = 256 * ids.len() as u64;
         let buffer = gpu.readback_buffer(size);
@@ -14632,6 +14645,10 @@ pub fn start_reading(gpu: &Gpu, texture: &wgpu::Texture, width: u32, height: u32
 
 /// [`start_reading`] for the pixels inside `rect` (on the texture, not empty) only.
 fn start_reading_part(gpu: &Gpu, texture: &wgpu::Texture, rect: IRect) -> Readback {
+    #[cfg(target_arch = "wasm32")]
+    {
+        return crate::web::read(gpu, texture, rect);
+    }
     let (width, height) = (rect.width(), rect.height());
     let row = width as usize * 4;
     let padded = usize::try_from(padded_row(width)).unwrap_or(usize::MAX);
@@ -15982,3 +15999,7 @@ mod tests {
         assert_ne!(wet_pass(15.0, false), wet_pass(18.0, false));
     }
 }
+
+// Playground's browser build: the clock, files and threads, and no waiting on the GPU (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::{pollster, std};

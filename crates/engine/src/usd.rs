@@ -1761,3 +1761,7 @@ mod tests {
         assert_eq!(read_usdz(b"not a zip"), Err(MeshError::Unreadable));
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use crate::playground::std;

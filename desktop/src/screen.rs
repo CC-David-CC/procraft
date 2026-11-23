@@ -470,3 +470,7 @@ mod tests {
         assert!(!is_minimised(PhysicalSize::new(1, 1)));
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

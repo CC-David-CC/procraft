@@ -39,6 +39,7 @@ mod device;
 mod drawn_previews;
 mod floating;
 mod frame;
+#[cfg(not(target_arch = "wasm32"))]
 mod frame_loop;
 mod gallery;
 mod gestures;
@@ -66,6 +67,7 @@ mod liquify_steps;
 mod list_slider;
 mod modes;
 mod open_marks;
+#[cfg(not(target_arch = "wasm32"))]
 mod pacing;
 mod palettes;
 mod pick;
@@ -3491,3 +3493,7 @@ pub(crate) fn grain_start(seed: u32) -> [f32; 2] {
     let b = mix(a ^ 0x9e37_79b9);
     [(a >> 8) as f32 / (1 << 24) as f32, (b >> 8) as f32 / (1 << 24) as f32]
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

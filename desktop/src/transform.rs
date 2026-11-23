@@ -937,3 +937,7 @@ mod tests {
         assert!(!s.names && s.button > 0.0 && s.width == 304.0);
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

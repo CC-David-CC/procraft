@@ -915,3 +915,7 @@ mod tests {
         assert_eq!(over, row(&[[255, 136, 72, 255], [255, 136, 72, 255]]));
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use crate::playground::std;

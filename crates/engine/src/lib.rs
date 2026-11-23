@@ -2,6 +2,9 @@
 //! view. No GPU and no platform code: `procraft-gpu` draws what this crate describes, and the app
 //! feeds it input.
 
+// Playground's browser build: the clock, files and threads std lacks there (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+pub mod playground;
 pub mod abr;
 pub mod animation;
 pub mod applz4;

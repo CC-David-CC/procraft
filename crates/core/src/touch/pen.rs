@@ -829,3 +829,7 @@ mod tests {
         assert!(s.touch_pen_squeeze(SqueezePhase::Began, PenPreferred::Ignore, None, 300.0).is_empty());
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

@@ -3950,3 +3950,7 @@ mod tests {
         assert!(texels_big <= texels_small * 5 && texels_big >= texels_small * 3, "{texels_small} {texels_big}");
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use crate::playground::std;

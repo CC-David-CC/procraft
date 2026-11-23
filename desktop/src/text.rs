@@ -120,6 +120,14 @@ struct Drawing {
 
 impl Drawer {
     fn ask(&mut self, ctx: &egui::Context, job: TextDraw) {
+        #[cfg(target_arch = "wasm32")]
+        {
+            self.asked += 1;
+            let drawn = job.draw();
+            *self.shared.drawn.lock().unwrap_or_else(PoisonError::into_inner) = Some((self.asked, drawn));
+            ctx.request_repaint();
+            return;
+        }
         if !self.started {
             self.started = true;
             let (shared, ctx) = (self.shared.clone(), ctx.clone());
@@ -1287,3 +1295,15 @@ fn attribute(ui: &egui::Ui, look: &mut Look, r: Rect, icon: &Icon, size: f32, on
     look.icon(ui, icon, r.center(), size, if on { Color32::WHITE } else { argb(SHEET_INK) });
     ui.interact(r, ui.scope_id().with(("attribute", name)), Sense::click()).clicked()
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;
+
+// Playground's browser build: the dialogs a page can't wait for (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use playground_rfd as rfd;
+
+// Playground's browser build: no system clipboard to read (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use playground_arboard as arboard;

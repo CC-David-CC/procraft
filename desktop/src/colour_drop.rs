@@ -476,3 +476,7 @@ pub fn reduce_motion() -> bool {
 pub fn reduce_motion() -> bool {
     false
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

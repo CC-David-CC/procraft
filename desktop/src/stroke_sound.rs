@@ -294,3 +294,7 @@ mod mac {
 
 #[cfg(target_os = "macos")]
 use mac::play;
+
+// Playground's browser build: no sound output on a page (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+fn play(_heard: &Heard, _running: &AtomicBool) {}

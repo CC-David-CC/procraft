@@ -8,7 +8,9 @@ use procraft_core::{
     CanvasPreset, CanvasSession, KeptGestures, ModelFile, PagesOutcome, PsdOutcome, ThumbnailImage, export_file_name,
     import_pages, import_psd, preset_height, preset_width,
 };
-use rfd::{FileDialog, MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
+#[cfg(not(target_arch = "wasm32"))]
+use rfd::{MessageButtons, MessageDialogResult};
+use rfd::{FileDialog, MessageDialog, MessageLevel};
 
 use crate::ui::Interface;
 
@@ -490,10 +492,18 @@ pub fn pick_picture() -> Option<PathBuf> {
 /// it can't be read.
 pub fn picture_artwork(path: &Path) -> Result<Arc<CanvasSession>, String> {
     let name = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-    let picture = image::open(path).map_err(|e| e.to_string())?;
+    let picture = open_picture(path)?;
     let rgba = picture.to_rgba8();
     let image = ThumbnailImage { width: rgba.width(), height: rgba.height(), rgba: rgba.into_raw() };
     Ok(CanvasSession::from_image(image, name))
+}
+
+fn open_picture(path: &Path) -> Result<image::DynamicImage, String> {
+    #[cfg(target_arch = "wasm32")]
+    let picture = image::load_from_memory(&std::fs::read(path).map_err(|e| e.to_string())?);
+    #[cfg(not(target_arch = "wasm32"))]
+    let picture = image::open(path);
+    picture.map_err(|e| e.to_string())
 }
 
 /// What a model to paint on can be: an OBJ, a USD (packaged or not), or a zip holding one with
@@ -574,13 +584,12 @@ pub fn open_artwork_files(paths: Vec<PathBuf>) -> Option<(Arc<CanvasSession>, Op
         "psd" | "psb" => open_psd(&path, &name),
         "pdf" => open_pdf(&path, &name),
         "png" => read_png(&path).map(|image| CanvasSession::from_image(image, name)),
-        "jpg" | "jpeg" | "webp" | "gif" | "bmp" | "tif" | "tiff" => image::open(&path)
+        "jpg" | "jpeg" | "webp" | "gif" | "bmp" | "tif" | "tiff" => open_picture(&path)
             .map(|picture| {
                 let rgba = picture.to_rgba8();
                 let image = ThumbnailImage { width: rgba.width(), height: rgba.height(), rgba: rgba.into_raw() };
                 CanvasSession::from_image(image, name)
-            })
-            .map_err(|e| e.to_string()),
+            }),
         _ => CanvasSession::open_package(path.to_string_lossy().into_owned()).map_err(|e| e.to_string()),
     };
     // a package brings its time-lapse too
@@ -806,20 +815,28 @@ pub fn open_anyway(dir: &str) -> bool {
     if cfg!(target_os = "linux") && !has_program("zenity") {
         return true;
     }
-    let action = "Open Anyway".to_owned();
-    let answer = message()
+    let dialog = message()
         .set_level(MessageLevel::Warning)
         .set_title("This artwork closed the app")
         .set_description(
             "ProCraft closed while this artwork was opening last time, perhaps for want of memory. Closing other programs first may help.",
-        )
-        .set_buttons(MessageButtons::OkCancelCustom(action.clone(), "Cancel".to_owned()))
-        .show();
-    // (Windows without its newer dialogs shows OK and Cancel)
-    match answer {
-        MessageDialogResult::Ok | MessageDialogResult::Yes => true,
-        MessageDialogResult::Custom(chosen) => chosen == action,
-        _ => false,
+        );
+    #[cfg(target_arch = "wasm32")]
+    {
+        dialog.confirm()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let action = "Open Anyway".to_owned();
+        let answer = dialog
+            .set_buttons(MessageButtons::OkCancelCustom(action.clone(), "Cancel".to_owned()))
+            .show();
+        // (Windows without its newer dialogs shows OK and Cancel)
+        match answer {
+            MessageDialogResult::Ok | MessageDialogResult::Yes => true,
+            MessageDialogResult::Custom(chosen) => chosen == action,
+            _ => false,
+        }
     }
 }
 
@@ -1177,7 +1194,7 @@ fn with_extension(path: PathBuf, extension: &str) -> PathBuf {
 }
 
 /// A new number for a package's layer ids.
-fn seed() -> u64 {
+pub(super) fn seed() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64)
 }
 
@@ -1239,3 +1256,11 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;
+
+// Playground's browser build: the dialogs a page can't wait for (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use playground_rfd as rfd;

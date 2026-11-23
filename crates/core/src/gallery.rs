@@ -1519,3 +1519,7 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
     }
 }
+
+// Playground's browser build: the clock, files and threads, and a PathBuf's exists, is_file and is_dir from them (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::{PathExt, std};

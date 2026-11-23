@@ -3377,3 +3377,7 @@ mod tests {
         assert_eq!(plugins.plugins(), before);
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

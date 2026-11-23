@@ -3795,3 +3795,7 @@ pub(crate) mod tests {
         eprintln!("steps a fill took (of {LAYER_FUEL} a call may take): {spent:?}");
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

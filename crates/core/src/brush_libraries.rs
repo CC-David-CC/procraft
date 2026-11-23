@@ -757,3 +757,7 @@ impl CanvasSession {
         (self.update_index(&dir, |list, _| list.push(entry)) && self.bring_into_use(&dir, &id)).then_some(0)
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

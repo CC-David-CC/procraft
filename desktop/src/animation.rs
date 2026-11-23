@@ -895,3 +895,7 @@ fn unit_rgb(v: &[f32]) -> [f32; 3] {
     let at = |i: usize| v.get(i).copied().unwrap_or(0.0).clamp(0.0, 1.0);
     [at(0), at(1), at(2)]
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

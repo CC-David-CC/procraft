@@ -809,3 +809,7 @@ mod tests {
         assert!(!s.interface_at(pos2(100.0, pc::BAR_HEIGHT + 32.0 + 36.0)));
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

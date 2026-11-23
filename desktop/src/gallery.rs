@@ -1891,7 +1891,7 @@ impl Gallery {
         if fresh && !self.reading.contains(&asked) {
             let path = std::path::Path::new(&a.dir).join("thumbnail.png");
             let reader = self.reader.get_or_insert_with(ThumbnailReader::start);
-            if reader.asks.send((asked.0.clone(), asked.1, path)).is_ok() {
+            if cfg!(target_arch = "wasm32") || reader.asks.send((asked.0.clone(), asked.1, path)).is_ok() {
                 self.reading.insert(asked);
             }
         }
@@ -1929,6 +1929,20 @@ impl Gallery {
     /// The thumbnails read since the last frame made textures; looked at again soon while more
     /// are coming.
     fn thumbnails_read(&mut self, ctx: &egui::Context) {
+        #[cfg(target_arch = "wasm32")]
+        {
+            let crisp = egui::TextureOptions { magnification: egui::TextureFilter::Nearest, ..egui::TextureOptions::LINEAR };
+            for (dir, when) in std::mem::take(&mut self.reading) {
+                let image = crate::files::read_png(&std::path::Path::new(&dir).join("thumbnail.png"))
+                    .ok()
+                    .filter(|image| image.rgba.len() == image.width as usize * image.height as usize * 4)
+                    .map(|image| egui::ColorImage::from_rgba_unmultiplied([image.width as usize, image.height as usize], &image.rgba));
+                let texture = image.map(|pixels| ctx.load_texture(format!("thumbnail {dir}"), pixels, crisp));
+                self.thumbs.insert(dir, (when, texture));
+                ctx.request_repaint();
+            }
+            return;
+        }
         let Some(reader) = &self.reader else { return };
         loop {
             match reader.read.try_recv() {
@@ -2869,3 +2883,7 @@ mod tests {
         assert!(arrow_y >= crate::panel::POPOVER_CORNER + crate::panel::ARROW_HEIGHT);
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

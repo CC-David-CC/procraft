@@ -1889,29 +1889,47 @@ impl Interface {
             }
         });
         for (inserted, transform) in came {
-            match inserted {
-                Inserted::Picture(true) => {
-                    if transform {
-                        self.toggle_transform(session);
-                    }
-                }
-                Inserted::Picture(false) => crate::files::no_room(session),
-                Inserted::Frames { added, full, assist } => {
-                    if assist {
-                        self.animation.reset(session);
-                        session.set_animation_assist(true);
-                    }
-                    if added > 0 {
-                        self.overlays.done("Frames saved to timeline", false);
-                    }
-                    if full {
-                        crate::files::no_room(session);
-                    }
-                }
-                Inserted::Failed(what) => crate::files::tell("Can't insert it", what),
-            }
+            self.show_insert(session, inserted, transform);
         }
         !self.inserting.is_empty()
+    }
+
+    fn show_insert(&mut self, session: &CanvasSession, inserted: Inserted, transform: bool) {
+        match inserted {
+            Inserted::Picture(true) => {
+                if transform {
+                    self.toggle_transform(session);
+                }
+            }
+            Inserted::Picture(false) => crate::files::no_room(session),
+            Inserted::Frames { added, full, assist } => {
+                if assist {
+                    self.animation.reset(session);
+                    session.set_animation_assist(true);
+                }
+                if added > 0 {
+                    self.overlays.done("Frames saved to timeline", false);
+                }
+                if full {
+                    crate::files::no_room(session);
+                }
+            }
+            Inserted::Failed(what) => crate::files::tell("Can't insert it", what),
+        }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(super) fn import_workspace_picture(&mut self, session: &CanvasSession, path: &std::path::Path) -> Result<(), String> {
+        let inserted = read_insert(session, path, false);
+        match inserted {
+            Inserted::Failed(what) => return Err(what.to_owned()),
+            Inserted::Picture(false) | Inserted::Frames { added: 0, .. } => {
+                return Err("There is no room for another layer in this artwork.".to_owned());
+            }
+            _ => {}
+        }
+        self.show_insert(session, inserted, false);
+        Ok(())
     }
 
     /// Row `id` dragged out of the layers panel: it, with what a drag of it takes along, lifted out
@@ -4189,3 +4207,11 @@ mod tests {
         );
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;
+
+// Playground's browser build: the dialogs a page can't wait for (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use playground_rfd as rfd;

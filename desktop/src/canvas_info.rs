@@ -294,7 +294,7 @@ impl CanvasInfo {
                 let artwork_file = self.dir.as_ref().map(|d| Path::new(d).join("artwork.json"));
                 let changed = artwork_file.and_then(|f| f.metadata().ok()).and_then(|m| m.modified().ok());
                 let changed_ms =
-                    changed.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as i64);
+                    changed.and_then(|t| t.duration_since(::std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as i64);
                 let created = Some(self.info.created_ms as i64).filter(|&ms| ms > 0).or(changed_ms);
                 let modified = changed_ms.or(created);
                 let shown = |ms: Option<i64>| ms.map_or_else(|| "\u{2014}".to_owned(), date_text);
@@ -611,3 +611,11 @@ fn folder_size(dir: &Path) -> u64 {
 pub fn colour_in(rgb: u32, from: &str, to: &str) -> u32 {
     convert_color(rgb, from.to_owned(), to.to_owned())
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;
+
+// Playground's browser build: the dialogs a page can't wait for (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use playground_rfd as rfd;

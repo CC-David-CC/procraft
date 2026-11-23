@@ -644,3 +644,15 @@ fn pasted() -> Option<Vec<u8>> {
     };
     Some(procraft_core::source_from_picture(image.bytes.into_owned(), image.width as u32, image.height as u32))
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;
+
+// Playground's browser build: the dialogs a page can't wait for (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use playground_rfd as rfd;
+
+// Playground's browser build: no system clipboard to read (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use playground_arboard as arboard;

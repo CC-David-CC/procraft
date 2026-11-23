@@ -885,3 +885,7 @@ mod handles {
         assert_eq!(mesh_handle_at(mesh, view, 31.0, 31.0, 1.0, true), TransformHandle::Mesh { index: 5 });
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

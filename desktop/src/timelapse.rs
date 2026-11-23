@@ -116,6 +116,11 @@ It can't be brought back."
     /// The artwork changed since the last frame (and nothing is pressed on it): a picture of it
     /// is recorded off the window's thread, one at a time while changes come.
     pub fn record(&mut self, ctx: &egui::Context, session: &Arc<CanvasSession>, idle: bool) {
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = (ctx, session, idle);
+            return;
+        }
         let Some((_, lapse)) = &self.lapse else { return };
         if let Some(rx) = &self.recording {
             match rx.try_recv() {
@@ -778,3 +783,11 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;
+
+// Playground's browser build: the dialogs a page can't wait for (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use playground_rfd as rfd;

@@ -1066,3 +1066,7 @@ mod tests {
         assert!(Mask::by_colour(6, 1, &px, (9, 0), 0.5).is_empty());
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use crate::playground::std;

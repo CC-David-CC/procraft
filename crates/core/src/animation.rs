@@ -737,3 +737,7 @@ mod tests {
         assert_eq!(animation_next_step(AnimationPlayback::Loop, 0, 0, 1), None);
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

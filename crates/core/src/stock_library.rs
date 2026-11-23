@@ -9,6 +9,8 @@ use procraft_engine::brush::{Notches, PressureCurve};
 use procraft_engine::brushfile::{BrushFile, StandIn, Texture};
 use procraft_engine::geom::Vec2;
 use procraft_engine::library::{BrushSet, SHELF, library};
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;
 
 /// How many sets of ours from before ship first: kept libraries know their brushes by these places,
 /// so the stock sets come after them.

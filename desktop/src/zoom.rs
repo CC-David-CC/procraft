@@ -187,3 +187,7 @@ mod tests {
         assert_eq!((p.centre, p.size, p.angle, p.mirrored), (pos2(100.0, 50.0), vec2(200.0, 100.0), 0.0, true));
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

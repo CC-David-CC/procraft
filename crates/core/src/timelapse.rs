@@ -112,7 +112,7 @@ impl FrameKeeper {
         let until = std::time::Instant::now() + most;
         let mut queue = self.inner.queue.lock();
         while queue.running || !queue.pictures.is_empty() {
-            if self.inner.kept.wait_until(&mut queue, until).timed_out() {
+            if self.inner.kept.wait_for(&mut queue, until.saturating_duration_since(std::time::Instant::now())).timed_out() {
                 return false;
             }
         }
@@ -2331,3 +2331,7 @@ mod tests {
         let _ = fs::remove_dir_all(&artwork);
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

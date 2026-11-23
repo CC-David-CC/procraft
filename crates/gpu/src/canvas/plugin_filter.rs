@@ -968,3 +968,7 @@ mod tests {
         assert_eq!(rows_at_once(0, 0), u32::try_from(WORK_AT_ONCE).unwrap_or(u32::MAX));
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;

@@ -290,3 +290,7 @@ fn check_mark(painter: &egui::Painter, centre: Pos2, drawn: f32) {
         painter.circle_filled(p, CHECK_WIDTH / 2.0, Color32::WHITE);
     }
 }
+
+// Playground's browser build: the clock, files and threads (patches/procreate.yaml).
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;
