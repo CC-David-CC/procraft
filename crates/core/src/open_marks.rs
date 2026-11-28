@@ -6,6 +6,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+#[cfg(target_arch = "wasm32")]
+use procraft_engine::playground::std;
+
 /// The file the marks are kept in, once the app has said where.
 static FILE: Mutex<Option<PathBuf>> = Mutex::new(None);
 
